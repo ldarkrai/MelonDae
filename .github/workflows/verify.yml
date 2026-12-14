@@ -26,6 +26,7 @@ jobs:
           Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
           ./scripts/fetch-spike-tools.ps1
           $env:MELONDAE_TEST_FFMPEG_BIN = (Resolve-Path target/tools/ffmpeg-8.1.2-essentials_build/bin).Path
+          ./scripts/video-fixtures.ps1 -Bin $env:MELONDAE_TEST_FFMPEG_BIN
           $env:MELONDAE_REQUIRE_RESOURCES = '1'
           cargo fmt --all -- --check
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
