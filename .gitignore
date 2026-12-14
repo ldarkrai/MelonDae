@@ -1,0 +1,11 @@
+/target/
+/data/
+/dist/
+*.pdb
+
+# Documentacion interna
+/docs/ARCHITECTURE.md
+/docs/DECISIONS.md
+/docs/DISTRIBUTION.md
+/docs/PROGRESS.md
+/docs/TESTING.md

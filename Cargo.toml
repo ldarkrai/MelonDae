@@ -1,0 +1,19 @@
+[workspace]
+members = ["crates/core", "crates/media", "crates/storage", "crates/app"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+tempfile = "3.23"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "debuginfo"

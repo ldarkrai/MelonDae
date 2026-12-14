@@ -1,0 +1,89 @@
+name: Verify Melondae
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: 1
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Test Windows editor and multimedia
+        shell: pwsh
+        run: |
+          $finder = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $finder -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          Import-Module (Join-Path $vs 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          ./scripts/fetch-spike-tools.ps1
+          $env:MELONDAE_TEST_FFMPEG_BIN = (Resolve-Path target/tools/ffmpeg-8.1.2-essentials_build/bin).Path
+          $env:MELONDAE_REQUIRE_RESOURCES = '1'
+          cargo fmt --all -- --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo check --workspace --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --workspace --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --release --locked --target x86_64-pc-windows-msvc
+
+  linux-domain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: cargo test -p melondae-core --locked
+
+  windows-package:
+    if: github.event_name == 'workflow_dispatch'
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
+        id: msys2
+        with:
+          msystem: MSYS
+          install: make diffutils mingw-w64-x86_64-nasm gnupg
+      - name: Build and test local Windows packages
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $finder = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $finder -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          Import-Module (Join-Path $vs 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          ./scripts/fetch-release-inputs.ps1
+          ./scripts/build-ffmpeg-windows.ps1 -MsysBash (Join-Path $env:MSYS2_ROOT 'usr/bin/bash.exe') -Jobs 2
+          $env:MELONDAE_REQUIRE_RESOURCES = '1'
+          cargo build --release --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $runtime = Get-ChildItem -LiteralPath (Join-Path $env:VCToolsRedistDir 'x64') -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+          ./scripts/package-windows.ps1 -Exe target/x86_64-pc-windows-msvc/release/melondae.exe `
+            -FfmpegInstall target/tools/release/ffmpeg-install -FfmpegArchive target/tools/release/ffmpeg-8.1.4.tar.xz `
+            -FfmpegSignature target/tools/release/ffmpeg-8.1.4.tar.xz.asc -VcRedist $runtime.FullName `
+            -MakeNsis target/tools/release/nsis-3.13/Bin/makensis.exe
+          ./scripts/fetch-spike-tools.ps1
+          ./scripts/video-fixtures.ps1
+          $env:MELONDAE_TEST_FFMPEG_BIN = (Resolve-Path target/tools/release/ffmpeg-install/bin).Path
+          cargo test -p melondae-media --locked --test video_pipeline
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-package.ps1 -PortableZip (Get-ChildItem dist/*portable.zip).FullName `
+            -Installer (Get-ChildItem dist/*setup.exe).FullName -VideoFixture target/video-fixtures/VFR.mp4 -SkipGui
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: melondae-windows-x64
+          path: dist/*
+          if-no-files-found: error

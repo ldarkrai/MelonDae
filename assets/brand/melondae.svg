@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Melon~dae</title>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="#16251d"/>
+  <path d="M109 67a46 45 0 0 1-90 0Z" fill="#75c58a"/>
+  <path d="M102 67a39 39 0 0 1-76 0Z" fill="#f6d7ae"/>
+  <path d="M99 67a36 35 0 0 1-70 0Z" fill="#ed687d"/>
+  <g fill="#412831">
+    <ellipse cx="49" cy="78" rx="2.6" ry="4.1" transform="rotate(-28 49 78)"/>
+    <ellipse cx="64" cy="87" rx="2.6" ry="4.1"/>
+    <ellipse cx="79" cy="78" rx="2.6" ry="4.1" transform="rotate(28 79 78)"/>
+  </g>
+  <path d="M20 44V22h22m68 66v22H88" fill="none" stroke="#f7f4ef" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M55 27v20l18-10Z" fill="#f7f4ef"/>
+</svg>
