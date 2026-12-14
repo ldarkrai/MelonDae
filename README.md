@@ -2,6 +2,12 @@
 
 Melon~dae es una aplicación de escritorio para Windows que prepara imágenes y GIF personalizados para Mudae. Permite encuadrar una tarjeta, editar su animación, exportarla y organizar las imágenes de cada personaje en Image Chest. Está escrita en Rust con egui y diseñada para equipos con gráficos integrados y memoria limitada.
 
+## Descargar para Windows x64
+
+[Descargar el instalador](https://github.com/ldarkrai/MelonDae/releases/download/v0.2.1/Melondae-0.2.1-windows-x64-setup.exe) · [Descargar el ZIP portable](https://github.com/ldarkrai/MelonDae/releases/download/v0.2.1/Melondae-0.2.1-windows-x64-portable.zip) · [Ver publicaciones y sumas SHA-256](https://github.com/ldarkrai/MelonDae/releases)
+
+Ejecuta el instalador para instalar la aplicación en tu cuenta de Windows. Si prefieres el ZIP portable, extráelo completo y abre `melondae.exe`.
+
 ## Qué puedes hacer
 
 - **Crear tarjetas.** Abre imágenes y videos, arrastra archivos, pega desde el portapapeles o importa un enlace directo. Ajusta el recorte, el borde y el color. Exporta a PNG, JPEG, WebP o GIF.
